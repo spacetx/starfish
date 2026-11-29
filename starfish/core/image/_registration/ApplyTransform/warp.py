@@ -1,5 +1,5 @@
 from copy import deepcopy
-from typing import Optional
+from typing import Iterable, Optional
 
 import numpy as np
 import xarray as xr
@@ -44,22 +44,23 @@ class Warp(ApplyTransformAlgorithm):
         if not in_place:
             # create a copy of the ImageStack, call apply on that stack with in_place=True
             image_stack = deepcopy(stack)
-            self.run(image_stack, transforms_list, in_place=True, **kwargs)
+            self.run(image_stack, transforms_list, in_place=True, verbose=verbose, **kwargs)
             return image_stack
+        transforms_iter: Iterable = transforms_list.transforms
         if verbose and StarfishConfig().verbose:
-            transforms_list.transforms = tqdm(transforms_list.transforms)
+            transforms_iter = tqdm(transforms_iter)
         all_axes = {Axes.ROUND, Axes.CH, Axes.ZPLANE}
-        for selector, _, transformation_object in transforms_list.transforms:
+        for selector, _, transformation_object in transforms_iter:
             other_axes = all_axes - set(selector.keys())
             # iterate through remaining axes
             for axes in stack._iter_axes(other_axes):
                 # combine all axes data to select one tile
-                selector.update(axes)  # type: ignore
-                selected_image, _ = stack.get_slice(selector)
+                tile_selector = {**selector, **axes}
+                selected_image, _ = stack.get_slice(tile_selector)
                 warped_image = warp(
                     xr.DataArray(selected_image), transformation_object, **kwargs
                 ).astype(np.float32)
-                stack.set_slice(selector, warped_image)
+                stack.set_slice(tile_selector, warped_image)
         return None
 
 

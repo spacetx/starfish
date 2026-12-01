@@ -30,7 +30,7 @@ pillow==12.3.0
 pyparsing==3.3.3
 python-dateutil==2.9.0.post0
 pytz==2025.2
-PyYAML==6.0.3
+PyYAML==6.0.4
 read-roi==1.6.0
 referencing==0.37.0
 regional==1.1.2

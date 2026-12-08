@@ -1,4 +1,4 @@
-## [0.5.0] - 2026-12-07
+## [0.5.0] - 2026-12-08
 - feat: drop Python 3.10 support, raise minimum to Python 3.11 (#2279, #2281)
 - feat: add Python 3.14 support (#2278, #2283)
 - fix: Warp.run no longer mutates TransformsList, so one list can be reused across ImageStacks (#1866, #2289)
@@ -19,6 +19,7 @@
 - build: cap ipython<9 (nbencdec needs IPython.core.inputtransformer), use the generic qt backend instead of qt5 in examples and notebooks, skip PyQt6 stubs in mypy, run example tests with the Qt offscreen platform (#2287)
 - build: remove pinned pip version to fix Python 3.10 Ubuntu CI (#2276)
 - build(deps): routine dependency updates by Dependabot (42 PRs between #2183 and #2275)
+- ci: make validate-notebooks work on Windows by writing nbencdec output to stdout (#2295)
 - ci: adding jupyter notebooks to python script validation in CI (#2202)
 - ci: improve quick start and how-to scripts test coverage (#2065, #2203)
 - ci: Replace deprecated skimage.io imsave plugin parameter with tifffile directly (#2193)

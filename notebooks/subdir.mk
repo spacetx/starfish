@@ -25,7 +25,7 @@ $(py_check_targets): check__%.py :
 
 $(ipynb_validate_targets): TEMPFILE := $(shell mktemp)
 $(ipynb_validate_targets): validate__notebooks/%.ipynb :
-	nbencdec encode notebooks/$*.ipynb $(TEMPFILE)
+	nbencdec encode notebooks/$*.ipynb - > $(TEMPFILE)
 	diff -q <(cat notebooks/py/$*.py | egrep -v '^# EPY: stripped_notebook: ') <(cat $(TEMPFILE) | egrep -v '# EPY: stripped_notebook: ')
 
 $(ipynb_regenerate_targets): regenerate__notebooks/%.ipynb :

@@ -1,10 +1,15 @@
+from copy import deepcopy
+
 import numpy as np
+from skimage.transform import SimilarityTransform
 
 from starfish import data
 from starfish.core.image import Filter
 from starfish.core.image._registration.ApplyTransform.warp import Warp
 from starfish.core.image._registration.LearnTransform.translation import Translation
-from starfish.core.types import Axes
+from starfish.core.image._registration.transforms_list import TransformsList
+from starfish.core.imagestack.imagestack import ImageStack
+from starfish.core.types import Axes, TransformType
 
 expected_registered_values = np.array(
     [[0.090654, 0.090593, 0.091554, 0.091661, 0.089967, 0.094072, 0.097398,
@@ -78,3 +83,68 @@ def test_calculate_translation_transforms_and_apply_with_phase_normalization():
     assert np.allclose(
         expected_registered_values_with_phase_normalization,
         warped_stack.xarray[2, 2, 0, 40:50, 40:50])
+
+
+def _make_transforms_list() -> TransformsList:
+    transforms_list = TransformsList()
+    transforms_list.append(
+        {Axes.ROUND: 0},
+        TransformType.SIMILARITY,
+        SimilarityTransform(translation=(0.0, 0.0)),
+    )
+    transforms_list.append(
+        {Axes.ROUND: 1},
+        TransformType.SIMILARITY,
+        SimilarityTransform(translation=(2.0, 1.0)),
+    )
+    return transforms_list
+
+
+def test_warp_does_not_mutate_transforms_list_and_is_reusable():
+    primary_data = np.zeros((2, 3, 2, 10, 10), dtype=np.float32)
+    primary_data[:, :, :, 5, 5] = 1.0
+    primary = ImageStack.from_numpy(primary_data)
+
+    dapi_data = np.zeros((2, 1, 1, 10, 10), dtype=np.float32)
+    dapi_data[:, :, :, 5, 5] = 1.0
+    dapi = ImageStack.from_numpy(dapi_data)
+
+    transforms_list = _make_transforms_list()
+    original_selectors = [deepcopy(sel) for sel, _, _ in transforms_list.transforms]
+
+    warp = Warp()
+    warped_primary = warp.run(stack=primary, transforms_list=transforms_list)
+
+    # Selectors must remain unmodified after Warp.run
+    assert [sel for sel, _, _ in transforms_list.transforms] == original_selectors
+
+    # Reusing transforms_list on a stack with fewer channels/z-planes must work
+    warped_dapi = warp.run(stack=dapi, transforms_list=transforms_list)
+    fresh_warped_dapi = warp.run(stack=dapi, transforms_list=_make_transforms_list())
+    assert np.allclose(warped_dapi.xarray, fresh_warped_dapi.xarray)
+    assert [sel for sel, _, _ in transforms_list.transforms] == original_selectors
+
+    # Reusing transforms_list on another multi-channel stack must warp all channels
+    warped_primary_again = warp.run(stack=primary, transforms_list=transforms_list)
+    assert np.allclose(warped_primary.xarray, warped_primary_again.xarray)
+
+
+def test_warp_verbose_does_not_replace_transforms_list():
+    stack_data = np.zeros((2, 2, 1, 10, 10), dtype=np.float32)
+    stack_data[:, :, :, 5, 5] = 1.0
+    stack = ImageStack.from_numpy(stack_data)
+
+    transforms_list = _make_transforms_list()
+    warp = Warp()
+    warped_first = warp.run(
+        stack=stack, transforms_list=transforms_list, in_place=False, verbose=True
+    )
+    warped_in_place = deepcopy(stack)
+    warp.run(
+        stack=warped_in_place, transforms_list=transforms_list, in_place=True, verbose=True
+    )
+
+    assert isinstance(transforms_list.transforms, list)
+    warped_second = warp.run(stack=stack, transforms_list=transforms_list)
+    assert np.allclose(warped_first.xarray, warped_in_place.xarray)
+    assert np.allclose(warped_first.xarray, warped_second.xarray)

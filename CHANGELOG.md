@@ -1,3 +1,31 @@
+## [0.5.0] - 2026-12-08
+- feat: drop Python 3.10 support, raise minimum to Python 3.11 (#2279, #2281)
+- feat: add Python 3.14 support (#2278, #2283)
+- fix: Warp.run no longer mutates TransformsList, so one list can be reused across ImageStacks (#1866, #2289)
+- fix: barcodeBuildFunc no longer mutates its input neighbors (#2007, #2285)
+- fix: correct x/y labels in TransformsList.__repr__ (#2005, #2286)
+- fix: morphology Filter.Map defaults module to None, so functions passed as a FunctionSourceBundle work (#2288)
+- fix: ZeroByChannelMagnitude no longer leaves uninitialized values when normalizing (#2288)
+- fix: resolve deprecation and runtime warnings: pandas inplace, scikit-image 0.26, xarray concat join, is_volume on TrackpyLocalMaxPeakFinder callers, pytest 10 parametrize, Dockerfile ENV format (#2288)
+- fix: pandas 3 compatibility for enum-keyed DataFrame column access in spot decoding utilities (#2281)
+- fix: update napari display calls for compatibility with napari 0.5+ (#2207)
+- fix: pandas concat FutureWarnings for empty DataFrames (#2188, #2192)
+- fix: resolve mypy errors for versions 1.11+ and remove version pin (#2206)
+- fix: PytestReturnNotNoneWarning in test_spot_detection.py (#2204)
+- fix(docs): update S3 and CloudFront URLs in data formatting examples (#2216, #2280)
+- docs: flake8 linting of SeqFISH notebook and regenerate py script (#2196)
+- docs: minor improvements in Makefile for new releases (#2190)
+- build: regenerate pinned requirements for Python 3.11, including pandas 3 and scikit-image 0.26 (#2281)
+- build: cap ipython<9 (nbencdec needs IPython.core.inputtransformer), use the generic qt backend instead of qt5 in examples and notebooks, skip PyQt6 stubs in mypy, run example tests with the Qt offscreen platform (#2287)
+- build: remove pinned pip version to fix Python 3.10 Ubuntu CI (#2276)
+- build(deps): routine dependency updates by Dependabot (42 PRs between #2183 and #2275)
+- ci: make validate-notebooks work on Windows by writing nbencdec output to stdout (#2295)
+- ci: adding jupyter notebooks to python script validation in CI (#2202)
+- ci: improve quick start and how-to scripts test coverage (#2065, #2203)
+- ci: Replace deprecated skimage.io imsave plugin parameter with tifffile directly (#2193)
+- ci: Bump actions/checkout from 6 to 7 (#2244), actions/cache from 5 to 6 (#2245), actions/setup-python from 6 to 7 (#2253)
+- ci: Bump the patch group with 12 updates (#2211)
+
 ## [0.4.0] - 2026-01-09
 - ci: Add Python 3.13 support (#2181)
 - ci: End python 3.9 support (#2174)
@@ -324,6 +352,7 @@
 ## [0.0.33] - 2019.02.14
 - Last release without a changelog!
 
+[0.5.0]: https://github.com/spacetx/starfish/releases/tag/0.5.0
 [0.4.0]: https://github.com/spacetx/starfish/releases/tag/0.4.0
 [0.3.4]: https://github.com/spacetx/starfish/releases/tag/0.3.4
 [0.3.3]: https://github.com/spacetx/starfish/releases/tag/0.3.3

@@ -36,7 +36,7 @@
 ##
 ##   $ docker run -e TEST_ISS_KEEP_DATA=true --entrypoint=pytest spacetx/starfish -vsxk TestWithIssData
 ##
-FROM python:3.10-slim-buster
+FROM python:3.11-slim-buster
 
 RUN useradd -m starfish
 USER starfish
@@ -44,7 +44,7 @@ WORKDIR /home/starfish/
 
 # create a virtual environment
 RUN python -m venv .venv
-ENV PATH /home/starfish/.venv/bin/:$PATH
+ENV PATH=/home/starfish/.venv/bin/:$PATH
 
 # Prepare for build
 COPY --chown=starfish:starfish . /home/starfish/src
@@ -52,6 +52,6 @@ COPY --chown=starfish:starfish . /home/starfish/src
 # Build and configure for running
 RUN pip install -e src --ignore-installed --no-cache-dir
 
-env MPLBACKEND Agg
+ENV MPLBACKEND=Agg
 
 CMD ["bash"]

@@ -8,7 +8,6 @@ ipynb_regenerate_targets := $(addprefix regenerate__notebooks/, $(addsuffix .ipy
 py_regenerate_targets := $(addprefix regenerate__notebooks/py/, $(addsuffix .py, $(notdir $(basename $(ipynb_files)))))
 PYTHON := ipython
 
-fast: $(ipynb_validate_targets)
 run-notebooks: $(py_run_targets)
 check-notebooks: $(py_check_targets)
 validate-notebooks: $(ipynb_validate_targets)
@@ -26,7 +25,7 @@ $(py_check_targets): check__%.py :
 
 $(ipynb_validate_targets): TEMPFILE := $(shell mktemp)
 $(ipynb_validate_targets): validate__notebooks/%.ipynb :
-	nbencdec encode notebooks/$*.ipynb $(TEMPFILE)
+	nbencdec encode notebooks/$*.ipynb - > $(TEMPFILE)
 	diff -q <(cat notebooks/py/$*.py | egrep -v '^# EPY: stripped_notebook: ') <(cat $(TEMPFILE) | egrep -v '# EPY: stripped_notebook: ')
 
 $(ipynb_regenerate_targets): regenerate__notebooks/%.ipynb :

@@ -135,10 +135,16 @@ help-requirements:
 #
 include notebooks/subdir.mk
 include examples/pipelines/subdir.mk
+include examples/quick_start/subdir.mk
+include examples/how_to/subdir.mk
 
 test-examples: export TESTING=1
-test-examples: run-examples
-slow: fast run-notebooks test-examples docker
+# run Qt-backed examples headless so they work without a display server
+test-examples: export QT_QPA_PLATFORM=offscreen
+# the offscreen platform warns that it cannot raise windows or propagate size hints
+test-examples: export QT_LOGGING_RULES=default.warning=false
+test-examples: run-pipelines run-quick-start run-how-to
+slow: fast validate-notebooks run-notebooks test-examples docker
 
 docker:
 	docker build -f docker/Dockerfile -t $(DOCKER_IMAGE) .
@@ -310,11 +316,11 @@ release-docker: release-check
 # public: print commands for uploading artifacts
 release-upload: release-check
 	@printf '\n# Please execute the following steps\n'
-	@echo git push origin $(VERSION)
+	@echo git push origin tag $(VERSION)
 	@echo docker push $(DOCKER_IMAGE)
 	@echo docker push $(DOCKER_IMAGE):$(VERSION)
 	@echo docker push $(DOCKER_IMAGE):$(VERSION)-$(DOCKER_BUILD)
-	@echo twine upload dist/starfish-$(VERSION).tar.gz
+	@echo twine upload dist/starfish-$(VERSION)*
 
 clean:
 	rm -rf release-env

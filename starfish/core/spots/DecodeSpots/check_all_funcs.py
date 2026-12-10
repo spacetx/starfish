@@ -4,9 +4,11 @@ from concurrent.futures.process import ProcessPoolExecutor
 from copy import deepcopy
 from functools import partial
 from itertools import chain, islice, permutations, product
+from typing import cast
 
 import numpy as np
 import pandas as pd
+import xarray as xr
 from scipy.spatial import cKDTree
 
 from starfish.core.codebook.codebook import Codebook
@@ -270,11 +272,12 @@ def barcodeBuildFunc(allNeighbors: list,
     # identifier
     allSpotCodes = []
     for neighbors in allNeighbors:
-        neighborLists = [neighbors[rnd] for rnd in range(roundNum)]
-        # Adds a 0 to each round of the neighbors dictionary (allows barcodes with dropped
-        # rounds to be created)
+        # Adds a 0 to each round's neighbors (allows barcodes with dropped rounds to be created)
+        # using new lists so the caller's neighbors are left unchanged
         if roundOmitNum > 0:
-            [neighbors[rnd].append(0) for rnd in range(roundNum)]
+            neighborLists = [neighbors[rnd] + [0] for rnd in range(roundNum)]
+        else:
+            neighborLists = [neighbors[rnd] for rnd in range(roundNum)]
         # Creates all possible spot code combinations from neighbors
         codes = list(product(*neighborLists))
         # Only save the ones with the correct number of dropped rounds
@@ -487,7 +490,7 @@ def decoder(roundData: pd.DataFrame,
     # and the values are the modified codebooks corresponding to the rounds used
     permCodeDict = {}
     for currentRounds in roundPermutations:
-        codes = codebook.argmax(Axes.CH.value)
+        codes = cast(xr.DataArray, codebook.argmax(Axes.CH.value))
         if currentRoundOmitNum > 0:
             omittedRounds = np.argwhere(~np.asarray(currentRounds))
             codes.data[:, omittedRounds] = -1

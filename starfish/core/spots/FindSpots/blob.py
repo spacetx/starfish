@@ -1,6 +1,5 @@
 from collections import defaultdict
-from functools import partial
-from typing import Optional, Tuple, Union
+from typing import Any, Dict, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -19,7 +18,7 @@ from starfish.core.types import (
 )
 from ._base import FindSpotsAlgorithm
 
-blob_detectors = {
+blob_detectors: Dict[str, Any] = {
     'blob_dog': blob_dog,
     'blob_doh': blob_doh,
     'blob_log': blob_log
@@ -221,7 +220,7 @@ class BlobDetector(FindSpotsAlgorithm):
         n_processes : Optional[int] = None,
             Number of processes to devote to spot finding.
         """
-        spot_finding_method = partial(self.image_to_spots, *args)
+        spot_finding_method = self.image_to_spots
         if reference_image:
             data_image = reference_image._squeezed_numpy(*{Axes.ROUND, Axes.CH})
             if self.detector_method is blob_doh and data_image.ndim > 2:

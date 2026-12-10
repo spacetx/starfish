@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "starfish"
 dynamic = ["version", "dependencies", "optional-dependencies"]
-requires-python = ">= 3.10, <3.14"
+requires-python = ">= 3.11, <3.15"
 authors = [
     {name = "Deep Ganguli", email = "dganguli@chanzuckerberg.com"}
 ]
@@ -24,10 +24,10 @@ classifiers = [
     "Operating System :: Microsoft :: Windows",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13"
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14"
 ]
 
 [tool.versioneer]
@@ -37,6 +37,16 @@ versionfile_source = "starfish/core/_version.py"
 versionfile_build = "starfish/core/_version.py"
 parentdir_prefix = "starfish-"
 tag_prefix = ""
+
+[tool.mypy]
+# honor follow_imports for .pyi files so the override below applies
+follow_imports_for_stubs = true
+
+[[tool.mypy.overrides]]
+# PyQt6 6.12.0 ships stubs with invalid syntax that mypy cannot parse; it is only imported
+# transitively (e.g. via qtpy) when napari is installed
+module = "PyQt6.*"
+follow_imports = "skip"
 
 [project.urls]
 Homepage = "https://spacetx-starfish.readthedocs.io/en/latest/"

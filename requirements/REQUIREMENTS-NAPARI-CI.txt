@@ -24,7 +24,7 @@ debugpy==1.8.22
 decorator==5.3.1
 diskcache==5.6.3
 docstring_parser==0.18.0
-docutils==0.19
+docutils==0.23.1
 donfig==0.8.1.post1
 executing==2.3.0
 flexcache==0.3
